@@ -11,48 +11,44 @@ const PEOPLE = {
   grace:{name:'Grace', av:'media/img/av_grace.jpg'}, nar:{name:'Narrator'}
 };
 const CALLS = [
-  {k:'dana', time:'9:30', invite:'Same questions, every day'},
+  {k:'dana', time:'9:30', invite:'The same questions every day'},
   {k:'sam', time:'11:00', invite:'Help with the tracker'},
-  {k:'nina', time:'12:30', invite:'Drowning in call notes'},
-  {k:'ravi', time:'2:00', invite:'Our inbox is overflowing'},
-  {k:'grace', time:'3:30', invite:'Always chasing missing details'}
+  {k:'nina', time:'12:30', invite:'Too many call notes to write'},
+  {k:'ravi', time:'2:00', invite:'Too many messages in our inbox'},
+  {k:'grace', time:'3:30', invite:'Too many receipts to process'}
 ];
 const OPTIONS = [
-  ['AI-automation','AI does the whole task alone, for work fixed rules can\'t handle','<path d="M13 3L4 14h7l-1 7 9-11h-7z"/>'],
-  ['AI-augmentation','AI helps people do their own work; people check and decide','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>'],
-  ['AI-decision support','AI analyzes information and flags or recommends; a person decides','<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/><path d="M19 4v5M19 4l3 1.5-3 1.5"/>'],
-  ['AI-content generation','AI drafts new text, summaries or images for people to use','<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'],
-  ['AI-workflow optimization','AI sorts and routes work so it reaches the right person faster','<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7"/>'],
-  ['No AI needed','A formula or fixed-rule tool gives the right answer every time','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>']
+  ['AI automation','AI does the whole task on its own. Unusual cases go to a person.','<path d="M13 3L4 14h7l-1 7 9-11h-7z"/>'],
+  ['AI augmentation','AI helps people do the task. A person checks the result or makes the decision.','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>'],
+  ['Not a candidate','Not a fit for AI right now. Either the work isn\'t worth fixing, or standard automation can do it without AI.','<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>']
 ];
-const OPT_NOTE = 'Pick the one that fits best; others may also apply.';
+const OPT_NOTE = 'The decision chart leads to one of these three answers.';
 const CHECK_ROWS = [
-  ['1.','Does this work come up regularly and involve multiple people?',['it happens monthly or more often','multiple people do it or wait on it'],'It could be worth exploring further: look at questions 2 and 3. (If no, it may not be a priority right now.)'],
-  ['2.','Do fixed rules decide any part of the work?',['it comes in the same format each time','the same input gives the same result'],'A formula or fixed-rule tool may be enough for that part.'],
-  ['3.','Does any part of the work need someone to understand meaning?',['the content varies (free text, rough notes)','someone answers, summarizes or writes from it'],'AI could help with that part: pick how from the options below.'],
-  ['4.','Did you answer yes to both 2 and 3?',['some parts follow rules','other parts need understanding'],'A combined approach could be worth exploring.']
+  ['1','Is it worth fixing?',['It happens at least monthly','Multiple people do it or wait on it'],'Yes: go to question 2.<br>No: <b>Not a candidate.</b> It isn\'t worth the effort now.'],
+  ['2','Can standard automation do it?',['The input comes in the same format each time','Fixed rules give the same output every time'],'Yes: <b>Not a candidate.</b> Standard automation can do it without AI.<br>No: go to question 3.'],
+  ['3','Does any part need someone to understand the context and make a decision?',['The content varies (free text, emails, or photos)','Someone has to read it to decide, answer, sort, or write'],'Yes: go to question 4.<br>No: <b>Not a candidate.</b> Standard automation can do it without AI.'],
+  ['4','Can AI finish the task on its own?',['The result can be used without a person checking each one','Unusual cases can go to a person'],'Yes: <b>AI automation.</b><br>No: <b>AI augmentation.</b>']
 ];
-const CHECK_FOOT = 'If a problem doesn\'t fit these, hold off on AI. A non-AI solution will most likely work better.';
-const KEY = {dana:'AI-augmentation', sam:'No AI needed', nina:'AI-content generation', ravi:'AI-workflow optimization', grace:'AI-automation'};
-const SAMPLE = {sam:'No AI needed', nina:'AI-content generation', ravi:'AI-automation', grace:'AI-automation'};
-
+const CHECK_FOOT = 'Tip: if some steps follow fixed rules, use non-AI solutions for those steps and AI for the rest.';
+const KEY = {dana:'AI augmentation', sam:'Not a candidate', nina:'AI augmentation', ravi:'AI automation', grace:'AI automation'};
+const SAMPLE = {sam:'Not a candidate', nina:'AI augmentation', ravi:'AI augmentation', grace:'AI automation'};
+// the extra line Maya adds for the most likely wrong choice
+const EXTRA = {dana:[['AI automation'],'M1_12_MAYA_DANA_AUTO'], sam:[['AI automation','AI augmentation'],'M1_12_MAYA_SAM_AI'], nina:[['AI automation'],'M1_12_MAYA_NINA_AUTO'], ravi:[['AI augmentation'],'M1_12_MAYA_RAVI_AUG'], grace:[['AI augmentation'],'M1_12_MAYA_GRACE_AUG']};
 const LINES = {
   M1_03_NAR_01:['nar',"Meet Alex. Alex has recently joined the company's Shared AI Service team, the team that leads AI initiatives across the company."],
   M1_03_NAR_02:['nar',"So when colleagues think AI could help, they reach out to Alex's team."],
-  M1_03_NAR_03:['nar',"This is Maya, Alex's manager. She has a message."],
-  M1_04_MAYA_01:['maya',"Morning, Alex! Quick one. We've got budget for two AI pilots this quarter."],
-  M1_04_MAYA_02:['maya',"And you've got five people booked in today, all hoping AI can help."],
+  M1_03_NAR_03:['nar',"Alex has a meeting with Maya, the team's manager, this morning."],
+  M1_04_MAYA_01:['maya',"Thanks for joining, Alex. Some good news first: we have budget for two AI pilots this quarter."],
+  M1_04_MAYA_02:['maya',"Five colleagues sent us ideas for that budget, so I've booked a call with each of them for you today."],
   M1_04_MAYA_03:['maya',"Hear them out. By the end of the day, tell me which ideas could really use AI, and how."],
   M1_04_MAYA_04:['maya',"Here's the checklist our team uses."],
-  M1_04_MAYA_05:['maya',"First, does this work come up regularly and involve multiple people? If not, it may not be worth the effort yet."],
-  M1_04_MAYA_06:['maya',"Second, do fixed rules decide any part of it? Same format, same result every time? Then a formula or fixed-rule tool may be enough for that part."],
-  M1_04_MAYA_07:['maya',"Third, does any part need someone to understand meaning? Free text, or questions asked in different ways? That's where AI could help."],
-  M1_04_MAYA_08:['maya',"Yes to both two and three? A combined approach could work."],
-  M1_04_MAYA_09:['maya',"And if a problem doesn't fit any of these, hold off on AI. A non-AI solution will most likely work better."],
-  M1_04_ALEX_01:['alex',"This helps me spot where AI fits. But should we also think about how AI would solve it?"],
-  M1_04_MAYA_10:['maya',"Exactly. That's part two."],
-  M1_04_MAYA_11:['maya',"There are five ways AI can add value, plus one for when you don't need AI at all. For each idea, pick the one that fits best. I'll drop both in our chat."],
-  M1_04_ALEX_02:['alex',"Got it. Check where AI fits, then choose how."],
+  M1_04_MAYA_05:['maya',"First: is it worth fixing? Does it happen at least monthly, with multiple people doing it or waiting on it? For example, a report one person updates once a year isn't worth the effort. That's not a candidate."],
+  M1_04_MAYA_06:['maya',"Second: can standard automation do it? If the input always comes in the same format, and fixed rules give the same output every time, a formula or workflow tool can do the job. For example, copying details from a standard web form into a spreadsheet. That's not a candidate for AI either."],
+  M1_04_MAYA_07:['maya',"Third: does any part need someone to understand the context and make a decision? For example, reading survey comments people write in their own words and picking out the main themes. That's where AI fits. And if some steps follow fixed rules, use standard automation for those steps."],
+  M1_04_MAYA_08:['maya',"Fourth: can AI finish the task on its own? For example, AI sorts incoming photos by what they show and sends the unclear ones to a person. Nobody checks every photo. That's AI automation."],
+  M1_04_MAYA_09:['maya',"But if a person needs to check every result, like reading an AI-drafted reply to a complaint before it goes out, that's AI augmentation."],
+  M1_04_ALEX_01:['alex',"Got it. Three possible answers."],
+  M1_04_MAYA_10:['maya',"So there are three possible answers: AI automation, AI augmentation, or not a candidate. I'll send you the checklist in our chat."],
   M1_04_MAYA_12:['maya',"That's it. Your first call's at nine-thirty. Good luck!"],
   M1_04_ALEX_03:['alex',"Thanks, Maya. Talk later."],
   M1_05_NAR_01:['nar',"Five calls. Two pilots. Let's help Alex decide."],
@@ -60,29 +56,32 @@ const LINES = {
   M1_06_ALEX_01:['alex',"Good, thanks. You?"],
   M1_06_DANA_02:['dana',"Not bad at all. So, here's my problem. My senior keeps getting pulled away to answer the same questions, even though the answers are already in our team guides. Could AI help people find answers in the guides themselves, so my senior only gets the tricky ones?"],
   M1_06_ALEX_02:['alex',"How much of their time does this take?"],
-  M1_06_DANA_03:['dana',"Every single day. About fifteen newer colleagues ask, and my senior loses around an hour and a half a day to it."],
+  M1_06_DANA_03:['dana',"Every day. About thirty newer colleagues ask questions, and my senior colleague loses about an hour and a half a day."],
   M1_06_ALEX_03:['alex',"What kind of questions come in?"],
   M1_06_DANA_04:['dana',"All sorts, by chat, email or at their desk. “Where's the latest template?” “Which form do I use?” Someone has to work out what they mean, then find the right page."],
   M1_06_ALEX_04:['alex',"Thanks, Dana. I'll get back to you by end of day."],
   M1_06_DANA_05:['dana',"Brilliant, thanks, Alex!"],
   M1_11_NAR_01:['nar',"Five calls done. Time to send Maya the answers."],
   M1_12_MAYA_01:['maya',"Thanks, Alex. I've been through your answers."],
-  M1_12_MAYA_DANA:['maya',"Dana's people would still do the work. AI helps them find answers in the guides themselves, and her senior keeps the tricky ones. That's augmentation."],
-  M1_12_MAYA_SAM:['maya',"Sam's job follows fixed rules: same template, same sums. A formula gets it right every time; the AI didn't, so the team ended up checking it by hand."],
-  M1_12_MAYA_SAM_AUTO:['maya',"AI-automation is for work fixed rules can't handle. Here, fixed rules handle it perfectly."],
-  M1_12_MAYA_NINA:['maya',"Every call is different, so no fixed rule can write the notes. AI drafts them from the conversation, and the person who ran the call checks them."],
-  M1_12_MAYA_NINA_CLOSE:['maya',"Close. Nina's team still checks the notes, but the main value is the draft itself."],
-  M1_12_MAYA_RAVI:['maya',"Ravi's real problem is getting messages to the right person. AI can read the free-text emails and route them, while the standard forms can follow fixed rules."],
-  M1_12_MAYA_GRACE:['maya',"By our checklist, this looks like an AI job: AI could read each reply and fill the gaps itself, with spot checks."],
+  M1_12_MAYA_DANA:['maya',"Dana's colleagues still do the work. AI helps them find answers in the guides themselves, and her senior colleague keeps the difficult questions. That's AI augmentation."],
+  M1_12_MAYA_SAM:['maya',"Sam's job follows fixed rules: same template, same sums. A formula gets it right every time. The AI didn't, so the team had to check the totals with a calculator. That's not a candidate for AI."],
+  M1_12_MAYA_NINA:['maya',"Every call is different, so no fixed rule can write the notes. AI drafts them from the conversation, and the person who ran the call checks them. That's AI augmentation."],
+  M1_12_MAYA_RAVI:['maya',"Ravi's real problem is getting messages to the right person. AI can read each email and send it to the right person, and anything unclear still goes to someone on the team. A standard tool can handle the forms. That's AI automation."],
+  M1_12_MAYA_GRACE:['maya',"Grace's team doesn't need to check every receipt. AI can read each one and submit the expense, a standard tool checks the policy limits, and the unusual ones go to a person. That's AI automation."],
+  M1_12_MAYA_DANA_AUTO:['maya',"People still use the answers and decide, so a person stays in charge."],
+  M1_12_MAYA_SAM_AI:['maya',"AI is for work that needs understanding. Here, fixed rules handle it perfectly."],
+  M1_12_MAYA_NINA_AUTO:['maya',"The notes need a person to check them, so AI can't finish on its own."],
+  M1_12_MAYA_RAVI_AUG:['maya',"A person only needs to see the unclear messages, not every one."],
+  M1_12_MAYA_GRACE_AUG:['maya',"A person only needs to see the unusual receipts, not every one."],
   M1_12_MAYA_ALL:['maya',"Five for five. That's exactly how I'd have called it."],
   M1_12_MAYA_CONF_2:['maya',"You got more right than you thought. Trust the checklist."],
-  M1_13_MAYA_01:['maya',"So: four ideas that could use AI, and one that just needs a formula."],
+  M1_13_MAYA_01:['maya',"So: two ideas for AI augmentation, two for AI automation, and one that isn't a candidate."],
   M1_13_MAYA_02:['maya',"But we've only got budget for two pilots. So we need to be sure each idea solves a real problem."],
   M1_13_ALEX_01:['alex',"Where do we start?"],
   M1_13_MAYA_03:['maya',"Tomorrow, pick one and turn it into a clear problem: who it affects, and how we'd know it's fixed."],
   M1_13_MAYA_04:['maya',"Good work today, Alex."],
   M1_13_NAR_01:['nar',"Alex has spotted the opportunities. Next, framing the problem."],
-  M1_14_NAR_01:['nar',"Check first, don't force AI and name how it helps."]
+  M1_14_NAR_01:['nar',"Check first, use AI only where it fits, and decide who stays in charge."]
 };
 ['dana','sam','nina','ravi','grace'].forEach(k=>{
   const N = PEOPLE[k].name;
@@ -292,38 +291,49 @@ $('#nextBtn').onclick = () => { sfx('CLICK', {vol:.6}); const s = SCREENS[state.
 const idx = id => SCREENS.findIndex(s => s.id === id);
 
 /* ------------------------------------------------------------- checklist */
-const SHORT_ROWS = [
-  ['1.','Comes up regularly and involves several people?',['Monthly or more often','Several people do it or wait on it'],'Worth exploring: check 2 and 3'],
-  ['2.','Do fixed rules decide any part?',['Same format each time','Same input, same result'],'A formula or fixed-rule tool may do that part'],
-  ['3.','Does any part need someone to understand meaning?',['Content varies (free text, notes)','Someone answers, summarizes or writes from it'],'AI could help with that part'],
-  ['4.','Yes to both 2 and 3?',['Some parts follow rules','Other parts need understanding'],'Try a combined approach']
-];
-const SHORT_FOOT = 'Fits none of these? Hold off on AI; a non-AI fix will likely work better.';
-const SHORT_OPTS = ['AI handles the whole task on its own','AI helps; people check and decide','AI flags or recommends; a person decides','AI drafts text, summaries or images','AI routes work to the right person','A formula or fixed rule does the job'];
-// Maya's shared screen: concise wording, built to reveal piece by piece
-function checklistShare(){
-  return `<table class="ck share-ck"><thead><tr><th></th><th>Question</th><th>Yes if</th><th>Suggests</th></tr></thead><tbody>${
-    SHORT_ROWS.map((r, i) => `<tr data-r="${i}" class="rv"><td>${r[0]}</td><td class="q">${r[1]}</td><td><ul>${r[2].map((x, j) => `<li class="rv b${j}">${x}</li>`).join('')}</ul></td><td><span class="rv sg">${r[3]}</span></td></tr>`).join('')
-  }</tbody></table><div class="ck-foot rv">${SHORT_FOOT}</div>`;
+// Decision chart (SVG). share=true: groups start hidden and reveal step by step (.s1 to .s5)
+function decisionChart(share=false){
+  const R = share ? ' rv' : '';
+  const Q = [['1. Is it worth fixing?','Monthly or more, multiple people'],['2. Can standard automation do it?','Same input, fixed rules, same output'],['3. Does any part need understanding?','Context varies, decisions needed'],['4. Can AI finish the task on its own?','Unusual cases go to a person']];
+  const O = [['Not a candidate','Not worth the effort now','nc'],['Not a candidate','Standard automation, no AI','nc'],['AI automation','Unusual cases go to a person','ai'],['AI augmentation','A person checks or decides','ai']];
+  // full layout for the pop-up; compact layout for Maya's shared screen (leaves room for captions)
+  const G = share ? 82 : 110, top = share ? 16 : 30;
+  const qy = [0,1,2,3].map(k => top + k * G);
+  const oy = share ? [qy[0], qy[1] + 2, qy[3] - 18, qy[3] + 64] : [30,143,342,440];
+  const tipY = share ? qy[3] + 74 : 476, H = share ? oy[3] + 70 : 520;
+  const qb = (k) => `<g class="fc-q"><rect x="40" y="${qy[k]}" width="320" height="56" rx="10"/><text x="200" y="${qy[k]+24}" class="t">${Q[k][0]}</text><text x="200" y="${qy[k]+43}" class="s">${Q[k][1]}</text></g>`;
+  const ob = (k) => `<g class="fc-o ${O[k][2]}"><rect x="420" y="${oy[k]}" width="220" height="56" rx="10"/><text x="530" y="${oy[k]+24}" class="t">${O[k][0]}</text><text x="530" y="${oy[k]+43}" class="s">${O[k][1]}</text></g>`;
+  const A = 'class="fc-a" marker-end="url(#fcarr)"', lb = (x, y, t, a='start') => `<text x="${x}" y="${y}" class="fc-l" text-anchor="${a}">${t}</text>`;
+  const down = k => `<line x1="200" y1="${qy[k]+56}" x2="200" y2="${qy[k+1]-2}" ${A}/>${lb(212, (qy[k]+56+qy[k+1])/2 + 4, k === 1 ? 'No' : 'Yes')}`;
+  const right = (k, o, t) => `<line x1="360" y1="${oy[o]+28}" x2="418" y2="${oy[o]+28}" ${A}/>${lb(389, oy[o]+20, t, 'middle')}`;
+  return `<svg class="dchart" viewBox="0 0 680 ${H}" role="img" aria-label="Decision chart: four questions, each exit leads to one of three answers">
+  <defs><marker id="fcarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5A6488" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+  <g class="s1${R}">${qb(0)}${right(0, 0, 'No')}${ob(0)}</g>
+  <g class="s2${R}">${down(0)}${qb(1)}${right(1, 1, 'Yes')}${ob(1)}</g>
+  <g class="s3${R}">${down(1)}${qb(2)}<path d="M360 ${qy[2]+28} L392 ${qy[2]+28} L392 ${oy[1]+42} L418 ${oy[1]+42}" fill="none" ${A}/>${lb(374, qy[2]+20, 'No', 'middle')}
+    <g class="fc-tip"><rect x="40" y="${tipY}" width="320" height="30" rx="8"/><text x="200" y="${tipY+19}">Tip: fixed-rule steps can use non-AI solutions</text></g></g>
+  <g class="s4${R}">${down(2)}${qb(3)}<line x1="360" y1="${oy[2]+28}" x2="418" y2="${oy[2]+28}" ${A}/>${lb(389, oy[2]+20, 'Yes', 'middle')}${ob(2)}</g>
+  <g class="s5${R}"><path d="M360 ${qy[3]+46} L392 ${qy[3]+46} L392 ${oy[3]+28} L418 ${oy[3]+28}" fill="none" ${A}/>${lb(374, qy[3]+64, 'No', 'middle')}${ob(3)}</g>
+</svg>`;
 }
-function optionShare(){
-  return `<div class="opts6 share-opts">${OPTIONS.map((o, i) => `<div class="o6 rv ${i === 5 ? 'noai' : ''}"><div class="t"><span class="ic"><svg viewBox="0 0 24 24">${o[2]}</svg></span>${o[0]}</div><div class="d">${SHORT_OPTS[i]}</div></div>`).join('')}</div>`;
+function answerCards(cls='', reveal=false, pick=false){
+  return `<div class="opts6 ${cls}">${OPTIONS.map(o => `<div class="o6 ${reveal ? 'rv' : ''} ${pick ? 'pick' : ''}" data-o="${o[0]}" ${pick ? 'role="radio" tabindex="0"' : ''}>${pick ? '<span class="radio"></span>' : ''}<div class="t"><span class="ic"><svg viewBox="0 0 24 24">${o[2]}</svg></span>${o[0]}</div><div class="d">${o[1]}</div></div>`).join('')}</div>`;
 }
 function checklistTable(){
-  return `<table class="ck"><thead><tr><th></th><th>Question</th><th>Consider it a yes if both apply:</th><th>What a yes suggests</th></tr></thead><tbody>${
+  return `<table class="ck"><thead><tr><th></th><th>Question</th><th>Yes if both apply</th><th>Result</th></tr></thead><tbody>${
     CHECK_ROWS.map((r, i) => `<tr data-r="${i}"><td>${r[0]}</td><td class="q">${r[1]}</td><td><ul>${r[2].map(x => `<li>${x}</li>`).join('')}</ul></td><td>${r[3]}</td></tr>`).join('')
   }</tbody></table><div class="ck-foot">${CHECK_FOOT}</div>`;
 }
-function optionCards(pick=false){
-  return `<div class="opts6">${OPTIONS.map((o, i) => `<div class="o6 ${i === 5 ? 'noai' : ''} ${pick ? 'pick' : ''}" data-o="${o[0]}" ${pick ? 'role="radio" tabindex="0"' : ''}>${pick ? '<span class="radio"></span>' : ''}<div class="t"><span class="ic"><svg viewBox="0 0 24 24">${o[2]}</svg></span>${o[0]}</div><div class="d">${o[1]}</div></div>`).join('')}</div>`;
-}
+const optionCards = (pick=false) => answerCards('', false, pick);
 let modalClose = null;
 function openChecklist(onClose){
   sfx('CLICK', {vol:.6});
   const m = h(`<div class="modal-bg"><div class="modal" role="dialog" aria-label="Spot the Opportunity checklist">
     <div class="modal-head"><span class="ic">${ICON.list}</span><h3>Spot the Opportunity checklist</h3><button class="ghost x" aria-label="Close">${ICON.x}</button></div>
-    <div class="modal-body">${checklistTable()}
-      <h4>How could this be solved?</h4>${optionCards()}<div class="note">${OPT_NOTE}</div>
+    <div class="modal-body"><p class="intro">Follow the decision chart. Ask the four questions in order. Every path ends in one of three answers.</p>
+      <div class="chart-wrap">${decisionChart()}</div>
+      <h4>The questions in detail</h4>${checklistTable()}
+      <h4>The three possible answers</h4>${optionCards()}<div class="note">${OPT_NOTE}</div>
       <div class="gloss"><div><b>Fixed rule:</b> gives the same result every time. For example: “If the invoice numbers match, mark it paid.”</div><div><b>Standard automation:</b> software that follows fixed rules, without AI.</div></div>
     </div><div class="modal-foot"><button class="btn-primary">Close</button></div></div></div>`);
   $('#modalRoot').appendChild(m);
@@ -410,38 +420,12 @@ const SCREENS = [
   sb.onclick = () => { sfx('CLICK'); fadeOut(music, 900); go(1); };
 }},
 
-/* ---------------- M1.02 Quick recall ---------------- */
-{ id:'m102', label:'Quick recall', shell:{course:true, stageStep:1, back:true}, async run(root, ctx){
-  const opts = ['A. Which tool we have access to','B. How much time the task takes today','C. Whether the work actually has a problem worth solving','D. Whether it is allowed under our policies'];
-  const el = h(`<div class="content fade-in">
-    <svg class="recall-art" viewBox="0 0 360 360"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0000C9"/><stop offset="1" stop-color="#00A3E0"/></linearGradient></defs>
-      <circle cx="180" cy="180" r="150" fill="#E9EDFF" stroke="none"/><circle cx="180" cy="180" r="104" fill="url(#rg)" stroke="none"/>
-      <path d="M150 150a30 30 0 1 1 42 27c-8 4-12 9-12 17v8" stroke="#fff" stroke-width="16" fill="none"/><circle cx="180" cy="232" r="9" fill="#fff" stroke="none"/>
-      <circle cx="300" cy="80" r="14" fill="#00A3E0" stroke="none" opacity=".6"/><circle cx="62" cy="282" r="10" fill="#0000C9" stroke="none" opacity=".4"/></svg>
-    <div class="kicker">Quick recall</div>
-    <div class="h1" style="max-width:880px">When a colleague says, “We should use AI for this,” what do you usually check first?</div>
-    <div class="opt-list stagger">${opts.map((o, i) => `<button class="opt" data-l="${'ABCD'[i]}"><span class="radio"></span>${o}</button>`).join('')}</div>
-    <div style="margin-top:26px"><button class="btn-primary" id="sub" disabled>Submit</button></div>
-  </div>`);
-  root.appendChild(el);
-  let sel = state.recall;
-  const paint = () => $$('.opt', el).forEach(b => b.classList.toggle('sel', b.dataset.l === sel));
-  $$('.opt', el).forEach(b => b.onclick = () => { sfx('CLICK', {vol:.6}); sel = b.dataset.l; paint(); $('#sub', el).disabled = false; });
-  const showFb = () => {
-    $$('.opt', el).forEach(b => b.disabled = true); $('#sub', el).parentElement.remove();
-    el.appendChild(h(`<div class="feedback pop-in">${ICON.bulb}<div>There's no wrong answer here. Many people start with the tool. Keep your answer in mind; we'll come back to it later.</div></div>`));
-    ctx.unlock();
-  };
-  $('#sub', el).onclick = () => { sfx('SUBMIT'); state.recall = sel; showFb(); };
-  if (sel){ paint(); showFb(); }
-}},
-
 /* ---------------- M1.03 Introduction ---------------- */
-{ id:'m103', label:'Introduction: meet Alex', shell:{course:true, stageStep:2, back:true, next:'locked'}, revisitOpen:false, async run(root, ctx){
+{ id:'m103', label:'Introduction: meet Alex', shell:{course:true, stageStep:1, back:true, next:'locked'}, revisitOpen:false, async run(root, ctx){
   const el = h(`<div class="scene letterbox"><video class="kb" src="media/video/vid_M1_03_intro.mp4" muted playsinline autoplay></video><div class="vignette"></div><div class="cap-zone"></div>
     <div class="scene-title reveal"><div class="k">Monday · 9:05</div><div class="t">Meet Alex</div></div>
-    <div class="call-banner"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div><div class="who">Maya</div><div class="what">Video call</div></div>
-      <div class="acts"><span class="round decline">${ICON.hang}</span><button class="round accept" disabled aria-label="Accept">${ICON.phone}</button></div></div></div>`);
+    <div class="meet-toast"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div class="txt"><div class="who">Maya</div><div class="what">Weekly check-in · Now</div></div>
+      <button class="join" disabled>Join</button></div></div>`);
   root.appendChild(el);
   capAnchor = $('.cap-zone', el);
   const amb = sfx('AMBIENCE', {loop:true, vol:.5});
@@ -450,75 +434,65 @@ const SCREENS = [
   await ctx.say('M1_03_NAR_01'); await ctx.wait(300);
   $('.scene-title', el).classList.remove('in');
   await ctx.say('M1_03_NAR_02'); await ctx.wait(500);
-  // Maya's call arrives as the narrator says "This is Maya", ringing softly under the voice
-  let ring = null;
-  await ctx.say('M1_03_NAR_03', [[0, () => { $('.call-banner', el).classList.add('in'); ring = sfx('RING', {loop:true, vol:.18}); }]]);
-  if (ring) ring.volume = .35;
-  const acc = $('.accept', el); acc.disabled = false; acc.classList.add('ready');
+  // Maya has scheduled the meeting: a notification slides in at the bottom right; Join pulses once the line ends
+  await ctx.say('M1_03_NAR_03', [[0.15, () => { $('.meet-toast', el).classList.add('in'); sfx('NOTIFY', {vol:.7}); }]]);
+  const acc = $('.meet-toast .join', el); acc.disabled = false; acc.classList.add('pulse');
   acc.onclick = () => { stopLoops(); sfx('JOIN'); go(idx('m104a')); };
 }},
 
 /* ---------------- M1.04a Briefing call ---------------- */
-{ id:'m104a', label:'Briefing call with Maya', shell:{app:true, rail:'call', stageStep:2}, async run(root, ctx){
-  callView(root, {main:'maya', pill:'Maya · Video call'});
+{ id:'m104a', label:'Briefing call with Maya', shell:{app:true, rail:'call', stageStep:1}, async run(root, ctx){
+  callView(root, {main:'maya', pill:'Maya · Weekly check-in'});
   await ctx.wait(700);
   await ctx.lines(['M1_04_MAYA_01','M1_04_MAYA_02','M1_04_MAYA_03','M1_04_MAYA_04']);
   await ctx.auto();
 }},
 
-/* ---------------- M1.04b Checklist walkthrough ---------------- */
-{ id:'m104b', label:'Checklist walkthrough', shell:{app:true, rail:'call', stageStep:2}, async run(root, ctx){
+/* ---------------- M1.04b Decision chart walkthrough ---------------- */
+{ id:'m104b', label:'Decision chart walkthrough', shell:{app:true, rail:'call', stageStep:1}, async run(root, ctx){
   const {m} = callView(root, {main:'maya', pill:'Maya is sharing', self:false});
-  const share = h(`<div class="share fade-in" style="padding-right:300px"><div class="share-head"><span class="live">LIVE</span>Maya's screen</div><h2>Spot the Opportunity checklist</h2>${checklistShare()}</div>`);
+  const share = h(`<div class="share fade-in" style="padding-right:300px"><div class="share-head"><span class="live">LIVE</span>Maya's screen</div><h2>Spot the Opportunity decision chart</h2><div class="chart-wrap share-chart">${decisionChart(true)}</div></div>`);
   m.appendChild(share);
   const mt = h('<div class="minitile"></div>'); mt.appendChild($('.tile', m)); m.appendChild(mt);
   const at = h('<div class="minitile" style="top:169px"></div>'); at.appendChild(tile('alex').el); m.appendChild(at);
   $('.pill', m).style.display = 'none';
-  const rows = $$('.ck tbody tr', share), foot = $('.ck-foot', share);
-  const focus = i => rows.forEach((r, j) => { r.classList.toggle('hl', j === i); r.classList.toggle('dim', i !== null && j < i); });
-  const R = i => ({row: () => { reveal(rows[i]); focus(i); }, b0: () => reveal($('.b0', rows[i])), b1: () => reveal($('.b1', rows[i])), sg: () => reveal($('.sg', rows[i]))});
+  const step = n => () => { $$('.dchart > g', share).forEach(g => g.classList.remove('hl')); const g = $('.dchart .s' + n, share); reveal(g); g.classList.add('hl'); };
   if (ctx.revisit) $$('.rv', share).forEach(reveal);
   await ctx.wait(500);
-  let r = R(0); await ctx.say('M1_04_MAYA_05', [[0, r.row], ['regularly', r.b0], ['multiple people', r.b1], ['If not', r.sg]]); await ctx.wait(300);
-  r = R(1); await ctx.say('M1_04_MAYA_06', [[0, r.row], ['Same format', r.b0], ['same result', r.b1], ['Then a formula', r.sg]]); await ctx.wait(300);
-  r = R(2); await ctx.say('M1_04_MAYA_07', [[0, r.row], ['Free text', r.b0], ['or questions', r.b1], ["That's where", r.sg]]); await ctx.wait(300);
-  r = R(3); await ctx.say('M1_04_MAYA_08', [[0, r.row], ['Yes to both', r.b0], ['two and three', r.b1], ['A combined', r.sg]]); await ctx.wait(300);
-  await ctx.say('M1_04_MAYA_09', [[0, () => { focus(null); reveal(foot); foot.classList.add('hl'); }]]);
+  const ids = ['M1_04_MAYA_05','M1_04_MAYA_06','M1_04_MAYA_07','M1_04_MAYA_08','M1_04_MAYA_09'];
+  for (let n = 0; n < ids.length; n++){ await ctx.say(ids[n], [[0, step(n + 1)]]); await ctx.wait(300); }
+  $$('.dchart > g', share).forEach(g => g.classList.remove('hl'));
   await ctx.wait(400);
   await ctx.auto();
 }},
 
-{ id:'m104c', label:'Solution options walkthrough', shell:{app:true, rail:'call', stageStep:2}, async run(root, ctx){
+{ id:'m104c', label:'Three answers and wrap-up', shell:{app:true, rail:'call', stageStep:1}, async run(root, ctx){
   const {m} = callView(root, {main:'maya', pill:'Maya is sharing', self:false});
-  const share = h(`<div class="share" style="padding-right:300px"><div class="share-head"><span class="live">LIVE</span>Maya's screen</div><h2 class="rv">How could this be solved?</h2>${optionShare()}<div class="note rv">${OPT_NOTE}</div></div>`);
+  const share = h(`<div class="share" style="padding-right:300px"><div class="share-head"><span class="live">LIVE</span>Maya's screen</div><h2 class="rv">The three possible answers</h2>${answerCards('share-opts', true)}<div class="note rv">${OPT_NOTE}</div></div>`);
   m.appendChild(share);
   const mt = h('<div class="minitile"></div>'); mt.appendChild($('.tile', m)); m.appendChild(mt);
   const at = h('<div class="minitile" style="top:169px"></div>'); at.appendChild(tile('alex').el); m.appendChild(at);
   $('.pill', m).style.display = 'none';
   const cards = $$('.o6', share);
   if (ctx.revisit) $$('.rv', share).forEach(reveal);
-  await ctx.wait(500);
-  await ctx.say('M1_04_ALEX_01', [['how AI would solve', () => reveal($('h2', share))]]); await ctx.wait(300);
-  await ctx.say('M1_04_MAYA_10'); await ctx.wait(300);
-  const T = LINES.M1_04_MAYA_11[1], f0 = cueAt(T, 'five ways'), f1 = cueAt(T, 'plus one');
-  const cues = cards.slice(0, 5).map((c, i) => [f0 + (f1 - f0) * i / 5, () => reveal(c)]);
-  cues.push(['plus one', () => reveal(cards[5])], ['pick the one', () => reveal($('.note', share))]);
-  await ctx.say('M1_04_MAYA_11', cues); await ctx.wait(300);
-  await ctx.lines(['M1_04_ALEX_02','M1_04_MAYA_12','M1_04_ALEX_03'], 300);
+  await ctx.wait(400);
+  await ctx.say('M1_04_MAYA_10', [[0, () => reveal($('h2', share))], ['AI automation', () => reveal(cards[0])], ['AI augmentation', () => reveal(cards[1])], ['or not a candidate', () => reveal(cards[2])], ["I'll send", () => reveal($('.note', share))]]);
+  await ctx.wait(300);
+  await ctx.lines(['M1_04_ALEX_01','M1_04_MAYA_12','M1_04_ALEX_03'], 300);
   endCall(m); await ctx.wait(1300);
   await ctx.auto();
 }},
 
-{ id:'m104d', label:'Checklist reference', shell:{app:true, rail:'chat', stageStep:2, next:'locked'}, revisitOpen:false, async run(root, ctx){
+{ id:'m104d', label:'Checklist reference', shell:{app:true, rail:'chat', stageStep:1, next:'locked'}, revisitOpen:false, async run(root, ctx){
   const el = h(`<div class="chat"><div class="chat-list"><h4>Chat</h4>
-      <div class="cl-item on">${av('maya')}<div><div class="n">Maya</div><div class="p">Checklist and options, as promised</div></div></div>
+      <div class="cl-item on">${av('maya')}<div><div class="n">Maya</div><div class="p">The checklist, as promised</div></div></div>
       ${CALLS.map(c => `<div class="cl-item">${av(c.k)}<div><div class="n">${PEOPLE[c.k].name}</div><div class="p">Meeting: ${c.invite}</div></div></div>`).join('')}
     </div><div class="chat-main"><div class="chat-head">${av('maya')}Maya</div><div class="chat-body"></div></div></div>`);
   root.appendChild(el);
   await ctx.wait(700);
   sfx('MSG');
-  const msg = h(`<div class="msg pop-in">${av('maya')}<div class="bubble"><div class="meta">Maya · 9:12</div><div class="t">Checklist and options, as promised</div>
-    <button class="card-att pulse"><span class="ic">${ICON.list}</span><span>Spot the Opportunity checklist<small>Questions, solution options and glossary</small></span></button></div></div>`);
+  const msg = h(`<div class="msg pop-in">${av('maya')}<div class="bubble"><div class="meta">Maya · 9:12</div><div class="t">The checklist, as promised</div>
+    <button class="card-att pulse"><span class="ic">${ICON.list}</span><span>Spot the Opportunity checklist<small>Decision chart, three answers and glossary</small></span></button></div></div>`);
   $('.chat-body', el).appendChild(msg);
   const card = $('.card-att', msg);
   card.onclick = () => { card.classList.remove('pulse'); openChecklist(async () => {
@@ -553,7 +527,7 @@ const SCREENS = [
 
 /* ---------------- M1.06a Dana greeting and pitch ---------------- */
 { id:'m106a', label:'Call 1 (Dana): greeting and pitch', shell:{app:true, rail:'call', stageStep:2}, backTo:'m105', async run(root, ctx){
-  callView(root, {main:'dana', pill:'9:30 · Same questions, every day'});
+  callView(root, {main:'dana', pill:'9:30 · ' + CALLS[0].invite});
   await ctx.wait(800);
   await ctx.lines(['M1_06_DANA_01','M1_06_ALEX_01','M1_06_DANA_02']);
   await ctx.auto();
@@ -561,7 +535,7 @@ const SCREENS = [
 
 /* ---------------- M1.06b Follow-up questions ---------------- */
 { id:'m106b', label:'Call 1 (Dana): follow-up questions', shell:{app:true, rail:'call', stageStep:2}, async run(root, ctx){
-  const {v, m} = callView(root, {main:'dana', pill:'9:30 · Same questions, every day'});
+  const {v, m} = callView(root, {main:'dana', pill:'9:30 · ' + CALLS[0].invite});
   const Q = [['How much of their time does this take?','M1_06_ALEX_02','M1_06_DANA_03'],['What kind of questions come in?','M1_06_ALEX_03','M1_06_DANA_04']];
   const panel = h(`<div class="qpanel"><h3>What should Alex ask?</h3><p>Pick a question. You'll hear both.</p>${Q.map((q, i) => `<button class="qbtn" data-i="${i}">${q[0]}<span class="st"><span class="pl">${ICON.play}</span><span class="ck2">${ICON.check}</span></span></button>`).join('')}</div>`);
   v.appendChild(panel); requestAnimationFrame(() => panel.classList.add('in'));
@@ -585,10 +559,10 @@ const SCREENS = [
 }},
 
 /* ---------------- M1.06c Solution choice ---------------- */
-{ id:'m106c', label:'Call 1 (Dana): solution choice', shell:{app:true, rail:'call', stageStep:2}, revisitOpen:false, async run(root, ctx){
+{ id:'m106c', label:'Call 1 (Dana): decision', shell:{app:true, rail:'call', stageStep:2}, revisitOpen:false, async run(root, ctx){
   const el = h(`<div class="content fade-in" style="padding:44px 70px">
-    <div class="kicker">Call 1 · Dana</div><div class="h1">How could Dana's problem be solved?</div>
-    <div class="sub">Pick the one that fits best. Open the checklist (top right) if you need it.</div>
+    <div class="kicker">Call 1 · Dana</div><div class="h1">What's your answer for Dana's idea?</div>
+    <div class="sub">Select the checklist icon if you need the decision chart.</div>
     <div style="margin-top:26px" class="stagger-wrap">${optionCards(true)}</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:22px"><span class="saved sub" style="display:none">${ICON.check.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-3px;color:#16A06A;stroke-width:3"')} Answer saved. Maya will review it at the end of the day.</span><button class="btn-primary" id="sub" disabled>Submit</button></div></div>`);
   root.appendChild(el);
@@ -624,8 +598,8 @@ const SCREENS = [
 
 /* ---------------- M1.11 End-of-day review ---------------- */
 { id:'m111', label:'End-of-day review', shell:{app:true, rail:'chat', stageStep:3, back:false, next:'hidden'}, async run(root, ctx){
-  if (!state.ans.dana) state.ans.dana = 'AI-augmentation';
-  const scale = ['Guessing','Fairly sure','Certain'];
+  if (!state.ans.dana) state.ans.dana = 'AI augmentation';
+  const scale = ['Not sure','Fairly sure','Certain'];
   const el = h(`<div class="review fade-in"><div class="kicker">End of day</div><div class="h1" style="margin-bottom:6px">Send your answers to Maya</div>
     <div class="sub">Check your answers before sending. You can change any answer from its dropdown. Then set how confident you are in each one.</div>
     <div class="rv-table stagger"><div class="rv-row head"><div>Call</div><div>Your answer</div><div>Confidence</div></div>${
@@ -652,33 +626,32 @@ const SCREENS = [
 /* ---------------- M1.12 Feedback ---------------- */
 { id:'m112', label:'Feedback from Maya', shell:{app:true, rail:'call', stageStep:4, back:false}, async run(root, ctx){
   CALLS.forEach(c => { if (!state.conf[c.k]) state.conf[c.k] = 2; });
-  if (!state.ans.dana) state.ans.dana = 'AI-augmentation';
-  const res = CALLS.map(c => { const a = state.ans[c.k]; const close = c.k === 'nina' && a === 'AI-augmentation'; return {k:c.k, a, ok: a === KEY[c.k] || close, close}; });
+  if (!state.ans.dana) state.ans.dana = 'AI augmentation';
+  const res = CALLS.map(c => { const a = state.ans[c.k]; return {k:c.k, a, ok: a === KEY[c.k]}; });
   const el = h(`<div class="fb"><div class="fb-left"><div class="fb-video"></div><div class="fb-list"><h3>Your answers</h3>${
     res.map(r => `<div class="fb-row" data-k="${r.k}">${av(r.k)}<div class="n">${PEOPLE[r.k].name}</div><div class="a">${r.a}</div><span class="mark ${r.ok ? 'ok' : 'no'}">${r.ok ? ICON.check : ICON.cross}</span></div>`).join('')
   }</div></div><div class="fb-right"><div class="fb-empty"><div>${ICON.search.replace('<svg','<svg style="width:46px;height:46px;margin-bottom:10px"')}<br>Maya is going through your answers…</div></div></div></div>`);
   root.appendChild(el);
   const t = tile('maya'); $('.fb-video', el).appendChild(t.el);
   const right = $('.fb-right', el); capAnchor = right;
-  sfx('RING', {vol:.6}); await ctx.wait(1300); sfx('JOIN'); await ctx.wait(600);
+  sfx('NOTIFY', {vol:.7}); await ctx.wait(1300); sfx('JOIN'); await ctx.wait(600);
   const p = ctx.say('M1_12_MAYA_01');
   for (const r of $$('.fb-row', el)){ await ctx.wait(450); r.classList.add('in'); sfx('TICK', {vol:.7}); }
   await p; await ctx.wait(400);
   const cards = [];
   res.forEach(r => {
-    if (!r.ok) { const ids = ['M1_12_MAYA_' + r.k.toUpperCase()]; if (r.k === 'sam' && r.a === 'AI-automation') ids.push('M1_12_MAYA_SAM_AUTO'); cards.push({r, ids, title:PEOPLE[r.k].name}); }
-    else if (r.close) cards.push({r, ids:['M1_12_MAYA_NINA_CLOSE'], title:'Close', close:true});
+    if (!r.ok) { const ids = ['M1_12_MAYA_' + r.k.toUpperCase()]; const e = EXTRA[r.k]; if (e && e[0].includes(r.a)) ids.push(e[1]); cards.push({r, ids, title:PEOPLE[r.k].name}); }
   });
   const allRight = res.every(r => r.ok);
   if (allRight) cards.push({all:true, ids:['M1_12_MAYA_ALL']});
   // confidence line: first rule that applies
   const wrongCertain = res.find(r => !r.ok && state.conf[r.k] === 3);
-  const rightGuess = res.filter(r => r.ok && state.conf[r.k] === 1).length >= 2;
+  const rightGuess = res.filter(r => r.ok && state.conf[r.k] === 1).length >= 2; // "Not sure"
   const confId = wrongCertain ? 'M1_12_MAYA_CONF_1_' + wrongCertain.k.toUpperCase() : (rightGuess ? 'M1_12_MAYA_CONF_2' : null);
   for (let i = 0; i < cards.length; i++){
     const c = cards[i]; right.innerHTML = '';
     const card = c.all
-      ? h(`<div class="fb-card pop-in"><div class="top"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div><div class="n">Five for five</div><div class="s">Maya's view</div></div></div><div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`)
+      ? h(`<div class="fb-card pop-in"><div class="top"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div><div class="n">All five right</div><div class="s">Maya's view</div></div></div><div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`)
       : h(`<div class="fb-card pop-in"><div class="top">${av(c.r.k)}<div><div class="n">${c.title}</div><div class="s">${c.close ? PEOPLE.nina.name + ' · ' : ''}${CALLS.find(x => x.k === c.r.k).invite}</div></div></div>
         <div class="cmp ${c.close ? 'close' : ''}"><div class="yours"><label>Your answer:</label><b>${c.r.a}</b></div><div class="mayas"><label>Maya's view:</label><b>${KEY[c.r.k]}</b></div></div>
         <div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`);
@@ -704,7 +677,7 @@ const SCREENS = [
 
 /* ---------------- M1.13 Close ---------------- */
 { id:'m113', label:'Close and link to Module 2', shell:{app:true, rail:'call', stageStep:4, back:false}, async run(root, ctx){
-  const {m} = callView(root, {main:'maya', pill:'Maya · Video call'});
+  const {m} = callView(root, {main:'maya', pill:'Maya · End-of-day check-in'});
   await ctx.wait(500);
   await ctx.lines(['M1_13_MAYA_01','M1_13_MAYA_02','M1_13_ALEX_01','M1_13_MAYA_03','M1_13_MAYA_04'], 300);
   endCall(m); await ctx.wait(1200);
@@ -713,7 +686,7 @@ const SCREENS = [
   root.innerHTML = '';
   const el = h(`<div class="cal fade-in"><div class="cal-head"><h2>Tuesday</h2><div class="sub">Tomorrow</div></div><div class="slots">
     <div class="slot"><div class="tm">9:00</div><div class="ev empty"></div></div>
-    <div class="slot"><div class="tm">10:00</div><div class="ev plain" id="newslot" style="opacity:0">${av('alex')}<div><div class="n">Frame the problem</div><div class="s">Pick one idea and turn it into a clear problem</div></div><div class="right"><span class="tag">Module 2</span></div></div></div>
+    <div class="slot"><div class="tm">10:00</div><div class="ev plain" id="newslot" style="opacity:0">${av('alex')}<div><div class="n">Frame the problem</div><div class="s">Pick one idea and write a clear problem statement</div></div><div class="right"><span class="tag">Module 2</span></div></div></div>
     <div class="slot"><div class="tm">11:00</div><div class="ev empty"></div></div><div class="slot"><div class="tm">12:00</div><div class="ev empty"></div></div><div class="slot"><div class="tm">1:00</div><div class="ev empty"></div></div></div></div>`);
   root.appendChild(el);
   await ctx.wait(800);
@@ -725,9 +698,9 @@ const SCREENS = [
 
 /* ---------------- M1.14 Key takeaways ---------------- */
 { id:'m114', label:'Key takeaways', shell:{course:true, stageStep:5, back:true, next:'hidden'}, async run(root, ctx){
-  const T = [[ICON.list,'Check first.','Does it come up regularly and involve multiple people? Do fixed rules decide it, or does it need someone to understand meaning?'],
-             [ICON.stop,'Don\'t force AI.','If fixed rules can do it, a formula or fixed-rule tool usually works better.'],
-             [ICON.target,'Name how AI helps.','Pick the option that fits best. If you can\'t name how AI helps, it isn\'t an AI opportunity yet.']];
+  const T = [[ICON.list,'Check first','Is it worth fixing? Can standard automation do it? If so, it\'s not a candidate for AI.'],
+             [ICON.stop,'Use AI only where it fits','AI fits when part of the work needs someone to understand the context and make a decision.'],
+             [ICON.target,'Decide who stays in charge','If AI can finish on its own and unusual cases go to a person, it\'s AI automation. If a person checks or decides, it\'s AI augmentation.']];
   const el = h(`<div class="tk"><div class="kicker">Module 1 complete</div><div class="h1">Key takeaways</div>
     <div class="tk-cards">${T.map(t => `<div class="tk-card" style="opacity:0"><div class="num">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join('')}</div>
     <div class="tk-line"><span class="icon-btn">${ICON.list}</span>Your checklist stays available for the rest of the course.</div>
@@ -735,7 +708,7 @@ const SCREENS = [
   root.appendChild(el);
   $$('.rail-steps li').forEach(li => { li.classList.remove('on'); li.classList.add('done'); });
   const tk = $$('.tk-card', el), show = c => () => { c.style.opacity = 1; c.classList.add('pop-in'); sfx('TICK', {vol:.5}); };
-  const p = ctx.say('M1_14_NAR_01', [['Check first', show(tk[0])], ["don't force", show(tk[1])], ['name how', show(tk[2])]]);
+  const p = ctx.say('M1_14_NAR_01', [['Check first', show(tk[0])], ['use AI only', show(tk[1])], ['decide who', show(tk[2])]]);
   $('#cont', el).onclick = () => { sfx('CLICK'); toast('Module 2: Frame the problem is coming soon.'); };
   $('#exit', el).onclick = () => { sfx('CLICK'); endScreen(); };
   await p;

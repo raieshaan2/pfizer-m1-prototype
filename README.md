@@ -30,3 +30,11 @@ Lines that only play when the learner changes the sample answers (for example `M
 - `media/img`: webcam frames, scenes and the round avatars
 - `media/fonts`: Noto Sans (SIL Open Font License)
 - `tests/e2e.py`: the end-to-end test (Playwright); run it against a local server with `python3 -m http.server 8765` from this folder
+
+
+## Update, 1 Dec 2026
+- Quick recall removed; the first stage is now "Briefing".
+- M1.03: Maya's scheduled meeting (notification with Join) replaces the incoming call.
+- M1.04b: the four-question decision chart, built step by step; M1.04c: the three answers (AI automation, AI augmentation, Not a candidate).
+- Decision, review and feedback use the three answers; Maya adds one extra line for the most likely wrong choice.
+- New or changed lines without a recording show timed captions until the audio is added to media/voice (file names as in the storyboard). Outdated recordings were moved to media/voice/_old_30Nov.
