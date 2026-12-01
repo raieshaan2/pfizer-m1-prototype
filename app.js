@@ -33,7 +33,7 @@ const CHECK_FOOT = 'Tip: if some steps follow fixed rules, use non-AI solutions 
 const KEY = {dana:'AI augmentation', sam:'Not a candidate', nina:'AI augmentation', ravi:'AI automation', grace:'AI automation'};
 const SAMPLE = {sam:'Not a candidate', nina:'AI augmentation', ravi:'AI augmentation', grace:'AI automation'};
 // the extra line Maya adds for the most likely wrong choice
-const EXTRA = {dana:[['AI automation'],'M1_12_MAYA_DANA_AUTO'], sam:[['AI automation','AI augmentation'],'M1_12_MAYA_SAM_AI'], nina:[['AI automation'],'M1_12_MAYA_NINA_AUTO'], ravi:[['AI augmentation'],'M1_12_MAYA_RAVI_AUG'], grace:[['AI augmentation'],'M1_12_MAYA_GRACE_AUG']};
+const EXTRA = {}; // extra lines from storyboard v0.5 are not used in the prototype yet
 const LINES = {
   M1_03_NAR_01:['nar',"Meet Alex. Alex has recently joined the company's Shared AI Service team, the team that leads AI initiatives across the company."],
   M1_03_NAR_02:['nar',"So when colleagues think AI could help, they reach out to Alex's team."],
@@ -63,10 +63,10 @@ const LINES = {
   M1_06_DANA_05:['dana',"Brilliant, thanks, Alex!"],
   M1_11_NAR_01:['nar',"Five calls done. Time to send Maya the answers."],
   M1_12_MAYA_01:['maya',"Thanks, Alex. I've been through your answers."],
-  M1_12_MAYA_DANA:['maya',"Dana's colleagues still do the work. AI helps them find answers in the guides themselves, and her senior colleague keeps the difficult questions. That's AI augmentation."],
+  M1_12_MAYA_DANA:['maya',"Dana's people would still do the work. AI helps them find answers in the guides themselves, and her senior keeps the tricky ones. That's augmentation."],
   M1_12_MAYA_SAM:['maya',"Sam's job follows fixed rules: same template, same sums. A formula gets it right every time. The AI didn't, so the team had to check the totals with a calculator. That's not a candidate for AI."],
   M1_12_MAYA_NINA:['maya',"Every call is different, so no fixed rule can write the notes. AI drafts them from the conversation, and the person who ran the call checks them. That's AI augmentation."],
-  M1_12_MAYA_RAVI:['maya',"Ravi's real problem is getting messages to the right person. AI can read each email and send it to the right person, and anything unclear still goes to someone on the team. A standard tool can handle the forms. That's AI automation."],
+  M1_12_MAYA_RAVI:['maya',"Ravi's real problem is getting messages to the right person. AI can read the free-text emails and route them, while the standard forms can follow fixed rules."],
   M1_12_MAYA_GRACE:['maya',"Grace's team doesn't need to check every receipt. AI can read each one and submit the expense, a standard tool checks the policy limits, and the unusual ones go to a person. That's AI automation."],
   M1_12_MAYA_DANA_AUTO:['maya',"People still use the answers and decide, so a person stays in charge."],
   M1_12_MAYA_SAM_AI:['maya',"AI is for work that needs understanding. Here, fixed rules handle it perfectly."],
@@ -289,8 +289,8 @@ function go(i){
 $('#backBtn').onclick = () => { sfx('CLICK', {vol:.6}); const s = SCREENS[state.i]; go(s.backTo ? idx(s.backTo) : state.i - 1); };
 $('#nextBtn').onclick = () => { sfx('CLICK', {vol:.6}); const s = SCREENS[state.i]; go(s.nextTo ? idx(s.nextTo) : state.i + 1); };
 const idx = id => SCREENS.findIndex(s => s.id === id);
-// Maya's feedback screen (M1.12) is parked for now: Send on M1.11 goes straight to the close. Set to false to bring it back.
-const SKIP_FEEDBACK = true;
+// Maya's feedback screen (M1.12) is kept as in the 30 Nov version. Set to true to skip it.
+const SKIP_FEEDBACK = false;
 
 /* ------------------------------------------------------------- checklist */
 // Decision chart (SVG). share=true: groups start hidden and reveal step by step (.s1 to .s5)
@@ -660,7 +660,7 @@ const SCREENS = [
   for (let i = 0; i < cards.length; i++){
     const c = cards[i]; right.innerHTML = '';
     const card = c.all
-      ? h(`<div class="fb-card pop-in"><div class="top"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div><div class="n">All five right</div><div class="s">Maya's view</div></div></div><div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`)
+      ? h(`<div class="fb-card pop-in"><div class="top"><div class="av" style="background-image:url(${PEOPLE.maya.av})"></div><div><div class="n">Five for five</div><div class="s">Maya's view</div></div></div><div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`)
       : h(`<div class="fb-card pop-in"><div class="top">${av(c.r.k)}<div><div class="n">${c.title}</div><div class="s">${c.close ? PEOPLE.nina.name + ' · ' : ''}${CALLS.find(x => x.k === c.r.k).invite}</div></div></div>
         <div class="cmp ${c.close ? 'close' : ''}"><div class="yours"><label>Your answer:</label><b>${c.r.a}</b></div><div class="mayas"><label>Maya's view:</label><b>${KEY[c.r.k]}</b></div></div>
         <div class="quote">${sentences(c.ids)}</div><div class="acts"></div></div>`);
