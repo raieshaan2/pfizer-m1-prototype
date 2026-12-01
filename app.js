@@ -289,6 +289,8 @@ function go(i){
 $('#backBtn').onclick = () => { sfx('CLICK', {vol:.6}); const s = SCREENS[state.i]; go(s.backTo ? idx(s.backTo) : state.i - 1); };
 $('#nextBtn').onclick = () => { sfx('CLICK', {vol:.6}); const s = SCREENS[state.i]; go(s.nextTo ? idx(s.nextTo) : state.i + 1); };
 const idx = id => SCREENS.findIndex(s => s.id === id);
+// Maya's feedback screen (M1.12) is parked for now: Send on M1.11 goes straight to the close. Set to false to bring it back.
+const SKIP_FEEDBACK = true;
 
 /* ------------------------------------------------------------- checklist */
 // Decision chart (SVG). share=true: groups start hidden and reveal step by step (.s1 to .s5)
@@ -308,11 +310,11 @@ function decisionChart(share=false){
   const right = (k, o, t) => `<line x1="360" y1="${oy[o]+28}" x2="418" y2="${oy[o]+28}" ${A}/>${lb(389, oy[o]+20, t, 'middle')}`;
   return `<svg class="dchart" viewBox="0 0 680 ${H}" role="img" aria-label="Decision chart: four questions, each exit leads to one of three answers">
   <defs><marker id="fcarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5A6488" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
-  <g class="s1${R}">${qb(0)}${right(0, 0, 'No')}${ob(0)}</g>
-  <g class="s2${R}">${down(0)}${qb(1)}${right(1, 1, 'Yes')}${ob(1)}</g>
-  <g class="s3${R}">${down(1)}${qb(2)}<path d="M360 ${qy[2]+28} L392 ${qy[2]+28} L392 ${oy[1]+42} L418 ${oy[1]+42}" fill="none" ${A}/>${lb(374, qy[2]+20, 'No', 'middle')}
-    <g class="fc-tip"><rect x="40" y="${tipY}" width="320" height="30" rx="8"/><text x="200" y="${tipY+19}">Tip: fixed-rule steps can use non-AI solutions</text></g></g>
-  <g class="s4${R}">${down(2)}${qb(3)}<line x1="360" y1="${oy[2]+28}" x2="418" y2="${oy[2]+28}" ${A}/>${lb(389, oy[2]+20, 'Yes', 'middle')}${ob(2)}</g>
+  <g class="s1${R}">${qb(0)}<g class="br${R}">${right(0, 0, 'No')}${ob(0)}</g></g>
+  <g class="s2${R}">${down(0)}${qb(1)}<g class="br${R}">${right(1, 1, 'Yes')}${ob(1)}</g></g>
+  <g class="s3${R}">${down(1)}${qb(2)}<g class="br${R}"><path d="M360 ${qy[2]+28} L392 ${qy[2]+28} L392 ${oy[1]+42} L418 ${oy[1]+42}" fill="none" ${A}/>${lb(374, qy[2]+20, 'No', 'middle')}</g>
+    <g class="fc-tip${R}"><rect x="40" y="${tipY}" width="320" height="30" rx="8"/><text x="200" y="${tipY+19}">Tip: fixed-rule steps can use non-AI solutions</text></g></g>
+  <g class="s4${R}">${down(2)}${qb(3)}<g class="br${R}"><line x1="360" y1="${oy[2]+28}" x2="418" y2="${oy[2]+28}" ${A}/>${lb(389, oy[2]+20, 'Yes', 'middle')}${ob(2)}</g></g>
   <g class="s5${R}"><path d="M360 ${qy[3]+46} L392 ${qy[3]+46} L392 ${oy[3]+28} L418 ${oy[3]+28}" fill="none" ${A}/>${lb(374, qy[3]+64, 'No', 'middle')}${ob(3)}</g>
 </svg>`;
 }
@@ -459,8 +461,15 @@ const SCREENS = [
   const step = n => () => { $$('.dchart > g', share).forEach(g => g.classList.remove('hl')); const g = $('.dchart .s' + n, share); reveal(g); g.classList.add('hl'); };
   if (ctx.revisit) $$('.rv', share).forEach(reveal);
   await ctx.wait(500);
-  const ids = ['M1_04_MAYA_05','M1_04_MAYA_06','M1_04_MAYA_07','M1_04_MAYA_08','M1_04_MAYA_09'];
-  for (let n = 0; n < ids.length; n++){ await ctx.say(ids[n], [[0, step(n + 1)]]); await ctx.wait(300); }
+  // each question appears as Maya asks it; its exit arrow and answer box fade in when she names the answer
+  const br = n => () => reveal($('.dchart .s' + n + ' > .br', share));
+  const tip = () => reveal($('.dchart .fc-tip', share));
+  const s5 = () => { reveal($('.dchart .s5', share)); };
+  await ctx.say('M1_04_MAYA_05', [[0, step(1)], ["That's not a candidate", br(1)]]); await ctx.wait(300);
+  await ctx.say('M1_04_MAYA_06', [[0, step(2)], ["That's not a candidate", br(2)]]); await ctx.wait(300);
+  await ctx.say('M1_04_MAYA_07', [[0, step(3)], [0.95, br(3)], ['And if some steps', tip]]); await ctx.wait(300);
+  await ctx.say('M1_04_MAYA_08', [[0, step(4)], ["That's AI automation", br(4)]]); await ctx.wait(300);
+  await ctx.say('M1_04_MAYA_09', [["that's AI augmentation", s5]]); await ctx.wait(300);
   $$('.dchart > g', share).forEach(g => g.classList.remove('hl'));
   await ctx.wait(400);
   await ctx.auto();
@@ -619,7 +628,7 @@ const SCREENS = [
     paint();
   });
   ready();
-  send.onclick = () => { sfx('SEND'); go(idx('m112')); };
+  send.onclick = () => { sfx('SEND'); go(idx(SKIP_FEEDBACK ? 'm113' : 'm112')); };
   if (!ctx.revisit) await ctx.say('M1_11_NAR_01');
 }},
 
